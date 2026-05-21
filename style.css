@@ -1,0 +1,80 @@
+
+// ===== SPLASH SCREEN =====
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    document.getElementById('splash').classList.add('hidden');
+    setTimeout(() => {
+      const splash = document.getElementById('splash');
+      if (splash) splash.style.display = 'none';
+    }, 800);
+  }, 4200);
+});
+
+// ===== NAV SCROLL =====
+window.addEventListener('scroll', () => {
+  document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 50);
+});
+
+// ===== MOBILE MENU =====
+function openMobile() {
+  document.getElementById('mobileMenu').classList.add('open');
+  document.getElementById('hamburgerBtn').classList.add('is-open');
+}
+function closeMobile() {
+  document.getElementById('mobileMenu').classList.remove('open');
+  document.getElementById('hamburgerBtn').classList.remove('is-open');
+}
+function toggleMobile() {
+  document.getElementById('mobileMenu').classList.contains('open') ? closeMobile() : openMobile();
+}
+// Close on Escape
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeMobile(); });
+
+// ===== LANGUAGE TOGGLE =====
+let isAr = false;
+function toggleLang() {
+  isAr = !isAr;
+  document.body.classList.toggle('ar', isAr);
+  document.documentElement.lang = isAr ? 'ar' : 'fr';
+  document.documentElement.dir = isAr ? 'rtl' : 'ltr';
+  document.getElementById('langToggle').textContent = isAr ? 'Français' : 'العربية';
+  document.querySelectorAll('[data-fr]').forEach(el => {
+    const v = isAr ? el.dataset.ar : el.dataset.fr;
+    if (v && v.includes('<span')) el.innerHTML = v; else el.textContent = v;
+  });
+}
+
+// ===== FAQ =====
+function toggleFaq(el) { el.parentElement.classList.toggle('open'); }
+
+// Close mobile menu when clicking outside nav links
+function handleMenuClick(e) {
+  if (e.target === document.getElementById('mobileMenu')) {
+    closeMobile();
+  }
+}
+
+// ===== REVEAL ON SCROLL =====
+const obs = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+}, { threshold: 0.1 });
+document.querySelectorAll('.reveal').forEach(el => obs.observe(el));
+
+// ===== COUNTERS =====
+const counterObs = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (!e.isIntersecting) return;
+    const el = e.target;
+    const target = +el.dataset.target;
+    let cur = 0;
+    const inc = Math.max(1, Math.ceil(target / 60));
+    const tick = () => {
+      cur += inc;
+      if (cur >= target) { el.textContent = target; }
+      else { el.textContent = cur; requestAnimationFrame(tick); }
+    };
+    tick();
+    counterObs.unobserve(el);
+  });
+}, { threshold: 0.5 });
+document.querySelectorAll('.count').forEach(el => counterObs.observe(el));
